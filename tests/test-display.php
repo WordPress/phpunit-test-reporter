@@ -89,7 +89,7 @@ class Test_Display_Image_Libraries extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame(
-			'9 formats (JPEG, PNG, GIF, WEBP, HEIC, JXL)',
+			'9 formats (JPEG, PNG, GIF, WEBP, BMP, HEIC, JXL)',
 			Display::get_display_imagick_support( $post_id )
 		);
 	}

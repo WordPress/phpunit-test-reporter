@@ -463,7 +463,7 @@ class Display {
 			'strtoupper',
 			array_filter( $env['imagick_info'], 'is_string' )
 		);
-		$common  = array( 'JPEG', 'PNG', 'GIF', 'WEBP', 'AVIF', 'HEIC', 'JXL' );
+		$common  = array( 'JPEG', 'PNG', 'GIF', 'WEBP', 'BMP', 'AVIF', 'HEIC', 'JXL' );
 		$found   = array_values( array_intersect( $common, $formats ) );
 
 		$output = count( $formats ) . ' ' . ( 1 === count( $formats ) ? 'format' : 'formats' );
