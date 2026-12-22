@@ -158,6 +158,94 @@ class TestRestAPI extends WP_UnitTestCase {
 		);
 	}
 
+	public function test_create_result_keeps_backslashes() {
+		$message = 'Tests: Fix the \d pattern in WpOrg\Requests';
+		$env     = array(
+			'php_version' => '7.1',
+			'label'       => 'host\one',
+		);
+		$results = array(
+			'failures'   => 1,
+			'testsuites' => array(
+				'Tests\Example' => array(
+					'testcases' => array(
+						'test_one' => array(
+							'message' => 'Class "WpOrg\Requests\Exception" not found',
+						),
+					),
+				),
+			),
+		);
+
+		$request = new WP_REST_Request( 'POST', '/wp-unit-test-api/v1/results' );
+
+		$request->set_body_params(
+			array(
+				'results' => wp_json_encode( $results ),
+				'commit'  => '1235',
+				'message' => $message,
+				'env'     => wp_json_encode( $env ),
+			)
+		);
+
+		$response = $this->server->dispatch( $request );
+		$this->assertEquals( 201, $response->get_status() );
+
+		$parent = get_page_by_path( 'r1235', 'OBJECT', 'result' );
+
+		$this->assertSame( $message, $parent->post_title );
+
+		$children = get_children(
+			array(
+				'post_parent' => $parent->ID,
+				'post_type'   => 'result',
+				'numberposts' => -1,
+			)
+		);
+
+		$this->assertEquals( 1, count( $children ) );
+		$post_id = array_pop( $children )->ID;
+
+		$this->assertSame( $env, get_post_meta( $post_id, 'env', true ) );
+		$this->assertSame( $results, get_post_meta( $post_id, 'results', true ) );
+		$this->assertSame( 'host\one', get_post_meta( $post_id, 'environment_name', true ) );
+	}
+
+	public function test_create_performance_result_keeps_backslashes() {
+		$env     = array(
+			'php_version' => '7.1',
+			'wp_version'  => '6.9',
+		);
+		$results = array(
+			'Tests\Example' => array(
+				'scenario' => 'Class "WpOrg\Requests\Exception" not found',
+			),
+		);
+
+		$request = new WP_REST_Request( 'POST', '/wp-unit-test-api/v1/rtc-performance-results' );
+
+		$request->set_body_params(
+			array(
+				'results'          => $results,
+				'env'              => $env,
+				'environment_name' => 'host\one',
+			)
+		);
+
+		$response = $this->server->dispatch( $request );
+		$this->assertEquals( 201, $response->get_status() );
+
+		$data    = $response->get_data();
+		$post_id = $data['id'];
+
+		$user_login = get_userdata( $this->administrator )->user_login;
+
+		$this->assertSame( $user_login . ' - host\one - WP 6.9 - PHP 7.1', get_post( $post_id )->post_title );
+		$this->assertSame( $env, get_post_meta( $post_id, 'env', true ) );
+		$this->assertSame( $results, get_post_meta( $post_id, 'results', true ) );
+		$this->assertSame( 'host\one', get_post_meta( $post_id, 'environment_name', true ) );
+	}
+
 	public function test_update_result_success_update_existing() {
 		$request = new WP_REST_Request( 'POST', '/wp-unit-test-api/v1/results' );
 

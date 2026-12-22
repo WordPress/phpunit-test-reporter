@@ -156,9 +156,10 @@ class RestAPI {
 			$post_title .= ' - PHP ' . $php_version;
 		}
 
+		// REST parameters are already unslashed, and wp_insert_post() and update_post_meta() unslash again.
 		$post_id = wp_insert_post(
 			array(
-				'post_title'   => $post_title,
+				'post_title'   => wp_slash( $post_title ),
 				'post_content' => '',
 				'post_status'  => 'publish',
 				'post_author'  => $current_user->ID,
@@ -177,9 +178,9 @@ class RestAPI {
 		if ( $db_version ) {
 			wp_set_object_terms( $post_id, array( $db_version ), 'db-version' );
 		}
-		update_post_meta( $post_id, 'env', $env );
-		update_post_meta( $post_id, 'results', $results );
-		update_post_meta( $post_id, 'environment_name', $env_name );
+		update_post_meta( $post_id, 'env', wp_slash( $env ) );
+		update_post_meta( $post_id, 'results', wp_slash( $results ) );
+		update_post_meta( $post_id, 'environment_name', wp_slash( $env_name ) );
 
 		$response = new \WP_REST_Response(
 			array(
@@ -201,9 +202,10 @@ class RestAPI {
 		if ( $post ) {
 			$parent_id = $post->ID;
 		} else {
+			// REST parameters are already unslashed, and wp_insert_post() and update_post_meta() unslash again.
 			$parent_id = wp_insert_post(
 				array(
-					'post_title'  => $parameters['message'],
+					'post_title'  => wp_slash( $parameters['message'] ),
 					'post_name'   => $slug,
 					'post_status' => 'publish',
 					'post_type'   => 'result',
@@ -280,7 +282,7 @@ class RestAPI {
 			}
 
 			$args = array(
-				'post_title'   => $post_title,
+				'post_title'   => wp_slash( $post_title ),
 				'post_content' => '',
 				'post_status'  => 'publish',
 				'post_author'  => $current_user->ID,
@@ -302,9 +304,9 @@ class RestAPI {
 		$env     = isset( $parameters['env'] ) ? json_decode( $parameters['env'], true ) : array();
 		$results = isset( $parameters['results'] ) ? json_decode( $parameters['results'], true ) : array();
 
-		update_post_meta( $post_id, 'env', $env );
-		update_post_meta( $post_id, 'results', $results );
-		update_post_meta( $post_id, 'environment_name', $env_name );
+		update_post_meta( $post_id, 'env', wp_slash( $env ) );
+		update_post_meta( $post_id, 'results', wp_slash( $results ) );
+		update_post_meta( $post_id, 'environment_name', wp_slash( $env_name ) );
 
 		$outcome = 'Unknown';
 
