@@ -96,8 +96,8 @@ function ptr_get_template_part( $template, $vars = array() ) {
 /**
  * Counts the number of failing or passing test reports for a revision.
  *
- * @param int    $revision_parent_id The current revision's post ID.
- * @param string $status             The status term slug to count.
+ * @param int             $revision_parent_id The current revision's post ID.
+ * @param string|string[] $status             The status term slug or slugs to count.
  *
  * @return int The number of reports for the given revision.
  */
